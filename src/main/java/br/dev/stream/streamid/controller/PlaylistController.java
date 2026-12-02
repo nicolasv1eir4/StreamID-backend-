@@ -1,5 +1,6 @@
 package br.dev.stream.streamid.controller;
 
+import br.dev.stream.streamid.controller.MidiaController.MidiaResponse;
 import br.dev.stream.streamid.model.Midia;
 import br.dev.stream.streamid.model.Playlist;
 import br.dev.stream.streamid.model.Usuario;
@@ -9,11 +10,15 @@ import br.dev.stream.streamid.repository.UsuarioRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/playlists")
 public class PlaylistController {
+
+    public record CriarPlaylistRequest(String nome, String descricao, List<Long> midiaIds) {}
+    public record PlaylistResponse(Long id, String nome, String descricao, boolean ativa, List<MidiaResponse> midias) {}
 
     private final PlaylistRepository playlistRepository;
     private final UsuarioRepository usuarioRepository;
@@ -27,45 +32,59 @@ public class PlaylistController {
         this.midiaRepository = midiaRepository;
     }
 
-    // Listar playlists de um usuário
+    private PlaylistResponse paraResposta(Playlist p) {
+        Long uid = p.getUsuario().getId();
+        List<MidiaResponse> itens = p.getMidias().stream()
+                .map(m -> new MidiaResponse(
+                        m.getId(), m.getTitulo(), m.getNomeOriginal(), m.getTipoMime(),
+                        m.getTamanho(), m.getDataUpload(),
+                        "api/midias/" + m.getId() + "/arquivo?usuarioId=" + uid))
+                .toList();
+        return new PlaylistResponse(p.getId(), p.getNome(), p.getDescricao(), p.isAtiva(), itens);
+    }
+
     @GetMapping
-    public List<Playlist> listar(@RequestParam Long usuarioId) {
-        return playlistRepository.findByUsuarioId(usuarioId);
+    public List<PlaylistResponse> listar(@RequestParam Long usuarioId) {
+        return playlistRepository.findByUsuarioId(usuarioId).stream()
+                .map(this::paraResposta)
+                .toList();
     }
 
-    // Buscar uma playlist
-    @GetMapping("/{id}")
-    public ResponseEntity<Playlist> buscar(@PathVariable Long id) {
-        return playlistRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
-
-    // Criar playlist
     @PostMapping
-    public ResponseEntity<Playlist> criar(@RequestParam Long usuarioId,
-                                          @RequestBody Playlist playlist) {
+    public ResponseEntity<PlaylistResponse> criar(@RequestParam Long usuarioId,
+                                                  @RequestBody CriarPlaylistRequest req) {
         Usuario usuario = usuarioRepository.findById(usuarioId).orElse(null);
-        if (usuario == null) {
+        if (usuario == null || req.nome() == null || req.nome().isBlank()) {
             return ResponseEntity.badRequest().build();
         }
-        playlist.setId(null);
+
+        Playlist playlist = new Playlist();
+        playlist.setNome(req.nome().trim());
+        playlist.setDescricao(req.descricao());
+        playlist.setAtiva(true);
         playlist.setUsuario(usuario);
-        return ResponseEntity.ok(playlistRepository.save(playlist));
+
+        if (req.midiaIds() != null && !req.midiaIds().isEmpty()) {
+            List<Midia> encontradas = new ArrayList<>();
+            for (Long midiaId : req.midiaIds()) {
+                midiaRepository.findByIdAndUsuarioId(midiaId, usuarioId).ifPresent(encontradas::add);
+            }
+            playlist.setMidias(encontradas);
+        }
+
+        Playlist salva = playlistRepository.save(playlist);
+        return ResponseEntity.ok(paraResposta(salva));
     }
 
-    // Atualizar nome/descrição
-    @PutMapping("/{id}")
-    public ResponseEntity<Playlist> atualizar(@PathVariable Long id,
-                                              @RequestBody Playlist dados) {
+    @PatchMapping("/{id}/ativa")
+    public ResponseEntity<PlaylistResponse> alternarAtiva(@PathVariable Long id,
+                                                          @RequestParam boolean ativa) {
         return playlistRepository.findById(id).map(p -> {
-            p.setNome(dados.getNome());
-            p.setDescricao(dados.getDescricao());
-            return ResponseEntity.ok(playlistRepository.save(p));
+            p.setAtiva(ativa);
+            return ResponseEntity.ok(paraResposta(playlistRepository.save(p)));
         }).orElse(ResponseEntity.notFound().build());
     }
 
-    // Excluir playlist
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(@PathVariable Long id) {
         if (!playlistRepository.existsById(id)) {
@@ -73,30 +92,5 @@ public class PlaylistController {
         }
         playlistRepository.deleteById(id);
         return ResponseEntity.noContent().build();
-    }
-
-    // Adicionar mídia à playlist
-    @PostMapping("/{id}/midias/{midiaId}")
-    public ResponseEntity<Playlist> adicionarMidia(@PathVariable Long id,
-                                                   @PathVariable Long midiaId) {
-        Playlist playlist = playlistRepository.findById(id).orElse(null);
-        Midia midia = midiaRepository.findById(midiaId).orElse(null);
-        if (playlist == null || midia == null) {
-            return ResponseEntity.notFound().build();
-        }
-        if (!playlist.getMidias().contains(midia)) {
-            playlist.getMidias().add(midia);
-        }
-        return ResponseEntity.ok(playlistRepository.save(playlist));
-    }
-
-    // Remover mídia da playlist
-    @DeleteMapping("/{id}/midias/{midiaId}")
-    public ResponseEntity<Playlist> removerMidia(@PathVariable Long id,
-                                                 @PathVariable Long midiaId) {
-        return playlistRepository.findById(id).map(p -> {
-            p.getMidias().removeIf(m -> m.getId().equals(midiaId));
-            return ResponseEntity.ok(playlistRepository.save(p));
-        }).orElse(ResponseEntity.notFound().build());
     }
 }

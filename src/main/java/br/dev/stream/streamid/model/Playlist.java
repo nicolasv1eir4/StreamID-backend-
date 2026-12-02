@@ -1,7 +1,7 @@
 package br.dev.stream.streamid.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.persistence.*;   // se usar Spring Boot 2, troque por javax.persistence.*
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,6 +14,8 @@ public class Playlist {
 
     private String nome;
     private String descricao;
+
+    private Boolean ativa = true;
 
     @JsonIgnore // evita expor os dados do usuário (senha, etc.) no JSON
     @ManyToOne(fetch = FetchType.LAZY)
@@ -39,10 +41,12 @@ public class Playlist {
     public String getDescricao() { return descricao; }
     public void setDescricao(String descricao) { this.descricao = descricao; }
 
+    public boolean isAtiva() { return Boolean.TRUE.equals(ativa); }
+    public void setAtiva(boolean ativa) { this.ativa = ativa; }
+
     public Usuario getUsuario() { return usuario; }
     public void setUsuario(Usuario usuario) { this.usuario = usuario; }
 
     public List<Midia> getMidias() { return midias; }
     public void setMidias(List<Midia> midias) { this.midias = midias; }
-  
 }
