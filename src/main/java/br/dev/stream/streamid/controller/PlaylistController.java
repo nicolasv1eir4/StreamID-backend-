@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/playlists")
 public class PlaylistController {
@@ -35,10 +36,15 @@ public class PlaylistController {
     private PlaylistResponse paraResposta(Playlist p) {
         Long uid = p.getUsuario().getId();
         List<MidiaResponse> itens = p.getMidias().stream()
-                .map(m -> new MidiaResponse(
-                        m.getId(), m.getTitulo(), m.getNomeOriginal(), m.getTipoMime(),
-                        m.getTamanho(), m.getDataUpload(),
-                        "api/midias/" + m.getId() + "/arquivo?usuarioId=" + uid))
+                .map(m -> {
+                    String urlFinal = (m.getUrlExterna() != null && !m.getUrlExterna().isBlank())
+                            ? m.getUrlExterna()
+                            : "api/midias/" + m.getId() + "/arquivo?usuarioId=" + uid;
+
+                    return new MidiaResponse(
+                            m.getId(), m.getTitulo(), m.getNomeOriginal(), m.getTipoMime(),
+                            m.getTamanho(), m.getDataUpload(), urlFinal);
+                })
                 .toList();
         return new PlaylistResponse(p.getId(), p.getNome(), p.getDescricao(), p.isAtiva(), itens);
     }

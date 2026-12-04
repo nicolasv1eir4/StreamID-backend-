@@ -1,6 +1,6 @@
 package br.dev.stream.streamid.controller;
 
-import jakarta.persistence.EntityNotFoundException;  // Spring Boot 2: javax.persistence
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,8 +23,8 @@ import java.util.NoSuchElementException;
 public class ErrosGlobais {
 
     // Monta o corpo padrão de erro
-    private ResponseEntity<Map<String, Object>> resposta(HttpStatus status, String mensagem) {
-        Map<String, Object> corpo = new LinkedHashMap<>();
+    private ResponseEntity resposta(HttpStatus status, String mensagem) {
+        Map corpo = new LinkedHashMap();
         corpo.put("timestamp", LocalDateTime.now().toString());
         corpo.put("status", status.value());
         corpo.put("erro", status.getReasonPhrase());
@@ -34,13 +34,13 @@ public class ErrosGlobais {
 
     // 404 - recurso não encontrado
     @ExceptionHandler({EntityNotFoundException.class, NoSuchElementException.class})
-    public ResponseEntity<Map<String, Object>> naoEncontrado(Exception e) {
+    public ResponseEntity naoEncontrado(Exception e) {
         return resposta(HttpStatus.NOT_FOUND, "Recurso não encontrado.");
     }
 
     // 400 - validação (@Valid)
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> validacao(MethodArgumentNotValidException e) {
+    public ResponseEntity validacao(MethodArgumentNotValidException e) {
         String mensagem = e.getBindingResult().getFieldErrors().stream()
                 .map(f -> f.getField() + ": " + f.getDefaultMessage())
                 .reduce((a, b) -> a + "; " + b)
@@ -50,56 +50,61 @@ public class ErrosGlobais {
 
     // 400 - JSON malformado ou ausente
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Map<String, Object>> jsonInvalido(HttpMessageNotReadableException e) {
+    public ResponseEntity jsonInvalido(HttpMessageNotReadableException e) {
         return resposta(HttpStatus.BAD_REQUEST, "Corpo da requisição inválido ou ausente.");
     }
 
     // 400 - parâmetro obrigatório faltando (ex.: usuarioId)
     @ExceptionHandler(MissingServletRequestParameterException.class)
-    public ResponseEntity<Map<String, Object>> parametroFaltando(MissingServletRequestParameterException e) {
+    public ResponseEntity parametroFaltando(MissingServletRequestParameterException e) {
         return resposta(HttpStatus.BAD_REQUEST, "Parâmetro obrigatório ausente: " + e.getParameterName());
     }
 
     // 400 - tipo errado (ex.: /playlists/abc em vez de número)
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<Map<String, Object>> tipoInvalido(MethodArgumentTypeMismatchException e) {
+    public ResponseEntity tipoInvalido(MethodArgumentTypeMismatchException e) {
         return resposta(HttpStatus.BAD_REQUEST, "Valor inválido para o parâmetro: " + e.getName());
     }
 
     // 400 - regra de negócio
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, Object>> argumentoInvalido(IllegalArgumentException e) {
+    public ResponseEntity argumentoInvalido(IllegalArgumentException e) {
         return resposta(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
     // 405 - método HTTP não permitido
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<Map<String, Object>> metodoNaoPermitido(HttpRequestMethodNotSupportedException e) {
+    public ResponseEntity metodoNaoPermitido(HttpRequestMethodNotSupportedException e) {
         return resposta(HttpStatus.METHOD_NOT_ALLOWED, "Método HTTP não permitido nesta rota.");
     }
 
     // 409 - violação de integridade (duplicado, chave estrangeira...)
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<Map<String, Object>> conflito(DataIntegrityViolationException e) {
+    public ResponseEntity conflito(DataIntegrityViolationException e) {
+        e.printStackTrace();
         return resposta(HttpStatus.CONFLICT, "Operação viola uma regra de integridade dos dados.");
     }
 
     // 413 - arquivo muito grande (upload de mídia)
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ResponseEntity<Map<String, Object>> arquivoGrande(MaxUploadSizeExceededException e) {
-       return resposta(HttpStatus.valueOf(413), "Arquivo excede o tamanho máximo permitido.");
+    public ResponseEntity arquivoGrande(MaxUploadSizeExceededException e) {
+        return resposta(HttpStatus.valueOf(413), "Arquivo excede o tamanho máximo permitido.");
     }
 
     // 500 - erro ao ler/gravar arquivos (Armazenamento)
     @ExceptionHandler(IOException.class)
-    public ResponseEntity<Map<String, Object>> erroArquivo(IOException e) {
+    public ResponseEntity erroArquivo(IOException e) {
+        e.printStackTrace();
         return resposta(HttpStatus.INTERNAL_SERVER_ERROR, "Erro ao processar o arquivo.");
     }
 
     // 500 - qualquer outro erro não previsto
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> generico(Exception e) { // em produção, troque por um logger
-        // em produção, troque por um logger
-        return resposta(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno do servidor.");
+    public ResponseEntity generico(Exception e) {
+        e.printStackTrace();
+        return resposta(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                e.getClass().getSimpleName() + ": " + e.getMessage()
+        );
     }
 }

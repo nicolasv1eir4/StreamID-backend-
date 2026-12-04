@@ -18,8 +18,11 @@ public class Midia {
     @Column(nullable = false)
     private String nomeOriginal;
 
-    @Column(nullable = false, unique = true)
-    private String nomeArquivo;   // nome gerado (UUID) com que o arquivo é salvo no disco
+    @Column(unique = true) // Permite null quando a mídia for salva via link do Google Drive
+    private String nomeArquivo;
+
+    @Column(length = 1000) // Armazena o link da imagem do Google Drive
+    private String urlExterna;
 
     @Column(nullable = false)
     private String tipoMime;
@@ -55,6 +58,9 @@ public class Midia {
 
     public String getNomeArquivo() { return nomeArquivo; }
     public void setNomeArquivo(String nomeArquivo) { this.nomeArquivo = nomeArquivo; }
+
+    public String getUrlExterna() { return urlExterna; }
+    public void setUrlExterna(String urlExterna) { this.urlExterna = urlExterna; }
 
     public String getTipoMime() { return tipoMime; }
     public void setTipoMime(String tipoMime) { this.tipoMime = tipoMime; }

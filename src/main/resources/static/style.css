@@ -51,7 +51,7 @@ body {
 }
 
 /* =========================================
-   1. Telas de Autenticação (Início, Login, Cadastro)
+1. Telas de Autenticação (Início, Login, Cadastro)
    ========================================= */
 .auth-body { 
     background: linear-gradient(135deg, #0052cc 0%, #007aff 100%); 
@@ -253,7 +253,7 @@ body {
 }
 
 /* =========================================
-   2. Dashboard (Home, Playlist, Play)
+2. Dashboard (Home, Playlist, Play)
    ========================================= */
 .app-layout { 
     display: flex; 
@@ -366,29 +366,31 @@ body {
 .section-subtitle { color: var(--text-gray); font-weight: 500; font-size: 15px; margin-bottom: 24px; }
 
 /* =========================================
-   3. Área de Upload e Miniaturas
+3. Caixa de Link do Google Drive e Miniaturas
    ========================================= */
-.upload-area { 
-    border: 2px dashed #cbd5e1; 
-    border-radius: var(--radius-lg); 
-    height: 220px; 
-    display: flex; 
-    flex-direction: column; 
-    justify-content: center; 
-    align-items: center; 
-    gap: 14px; 
-    margin-bottom: 30px; 
-    cursor: pointer; 
-    transition: var(--transition-fast); 
-    background: #f8fafc; 
+.link-upload-box {
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
 }
 
-.upload-area:hover { border-color: var(--primary); background: var(--primary-light); }
-.upload-area svg { width: 44px; height: 44px; stroke: var(--primary); transition: transform 0.2s; }
-.upload-area:hover svg { transform: translateY(-3px); }
-.upload-area span { color: var(--primary); font-weight: 600; font-size: 15px; }
+.link-upload-fields {
+    flex: 1;
+    display: flex;
+    gap: 12px;
+}
 
-/* Grade de Miniaturas (120x120px) */
+.link-upload-fields .input-group {
+    flex: 1;
+    background: #ffffff;
+}
+
+/* Grade de Miniaturas (140x140px) */
 .grid-thumbnails { 
     display: flex; 
     flex-wrap: wrap; 
@@ -397,8 +399,8 @@ body {
 }
 
 .thumbnail { 
-    width: 120px; 
-    height: 120px; 
+    width: 140px; 
+    height: 140px; 
     position: relative; 
     border-radius: var(--radius-md); 
     background-color: #f0f4f8; 
@@ -419,6 +421,24 @@ body {
     object-fit: cover;
     border-radius: var(--radius-md);
     cursor: pointer; 
+}
+
+.thumbnail-title {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 16px 8px 6px;
+    border-bottom-left-radius: var(--radius-md);
+    border-bottom-right-radius: var(--radius-md);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
 }
 
 .btn-delete { 
@@ -444,7 +464,7 @@ body {
 .btn-delete svg { width: 14px; height: 14px; }
 
 /* =========================================
-   4. Cabeçalho de Playlist e Reprodutor
+4. Cabeçalho de Playlist e Reprodutor
    ========================================= */
 .playlist-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
 .playlist-title { font-size: 15px; font-weight: 600; color: var(--text-dark); display: block; }
@@ -513,7 +533,7 @@ body {
 }
 
 /* =========================================
-   5. Cartões e Gestão de Playlists
+5. Cartões e Gestão de Playlists
    ========================================= */
 .playlist-card {
     background: #ffffff;
@@ -681,7 +701,7 @@ body {
 }
 
 /* =========================================
-   6. Notificações Flutuantes (Toasts)
+6. Notificações Flutuantes (Toasts)
    ========================================= */
 .toast-container {
     position: fixed;
@@ -734,7 +754,7 @@ body {
 }
 
 /* =========================================
-   7. Janela Modal (Criar Playlist)
+7. Janela Modal (Criar Playlist)
    ========================================= */
 .modal-overlay {
     position: fixed;
@@ -810,7 +830,7 @@ body {
 }
 
 /* =========================================
-   8. Responsividade (Telas Pequenas / Mobile)
+8. Responsividade (Telas Pequenas / Mobile)
    ========================================= */
 @media (max-width: 768px) {
     .app-layout {
@@ -847,6 +867,16 @@ body {
 
     .content-card {
         padding: 20px;
+    }
+
+    .link-upload-box,
+    .link-upload-fields {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .link-upload-box .btn-primary {
+        width: 100% !important;
     }
 
     .video-player {
