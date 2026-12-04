@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <title>Stream ID - Playlist</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-layout">
+        
+        <aside class="sidebar">
+            <div class="brand-mini">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span>STREAM ID</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="home.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                </a>
+                
+                <a href="playlist.html" class="nav-item active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="7" x2="19" y2="7"></line><line x1="5" y1="12" x2="19" y2="12"></line><line x1="5" y1="17" x2="19" y2="17"></line></svg>
+                </a>
+                
+                <a href="play.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="fill-icon"><path d="M8 5v14l11-7z"/></svg>
+                </a>
+
+                <!-- NOVO: Botão para a Conta -->
+                <a href="conta.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <h1 class="page-title">As suas Playlists</h1>
+                <button id="btn-nova-playlist-page" class="btn-primary" style="width: auto; padding: 0 24px; height: 44px;">+ Nova Playlist</button>
+            </header>
+            
+            <div class="content-card">
+                <h2 class="section-subtitle">Organize as suas exibições</h2>
+                
+                <!-- Container onde as playlists serão renderizadas -->
+                <div id="playlists-container" style="margin-top: 30px;"></div>
+            </div>
+        </main>
+
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

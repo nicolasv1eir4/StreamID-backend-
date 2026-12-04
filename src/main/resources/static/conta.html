@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <title>Stream ID - Minha Conta</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Barra Lateral de Navegação (Sidebar) -->
+        <aside class="sidebar">
+            <div class="brand-mini">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span>STREAM ID</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="home.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                </a>
+                
+                <a href="playlist.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="7" x2="19" y2="7"></line><line x1="5" y1="12" x2="19" y2="12"></line><line x1="5" y1="17" x2="19" y2="17"></line></svg>
+                </a>
+                
+                <a href="play.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="fill-icon"><path d="M8 5v14l11-7z"/></svg>
+                </a>
+
+                <!-- Ícone da Conta (Ativo) -->
+                <a href="conta.html" class="nav-item active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Área Principal -->
+        <main class="main-content">
+            <header class="header">
+                <h1 class="page-title">Configurações da Conta</h1>
+            </header>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 10px;">
+                
+                <!-- Secção de Perfil (Esquerda) -->
+                <section class="content-card" style="flex: 1; min-width: 300px;">
+                    <h2 class="section-subtitle">Informações de Perfil</h2>
+                    
+                    <form class="auth-form" action="javascript:void(0);">
+                        <div class="input-group">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            <input type="text" placeholder="Nome Completo" value="Utilizador Stream ID" required>
+                        </div>
+                        
+                        <div class="input-group">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                            <input type="email" placeholder="O seu Email" value="contato@streamid.com" required>
+                        </div>
+
+                        <h2 class="section-subtitle" style="margin-top: 24px;">Alterar Senha</h2>
+
+                        <div class="input-group">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            <input type="password" placeholder="Nova Senha">
+                        </div>
+                        
+                        <div class="input-group">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            <input type="password" placeholder="Confirmar Nova Senha">
+                        </div>
+
+                        <div style="display: flex; gap: 16px; margin-top: 24px;">
+                            <button type="button" class="btn-control" style="flex: 1;" onclick="window.location.href='login.html'">Sair da Conta</button>
+                            <button type="submit" class="btn-primary" style="flex: 1;">Guardar</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Secção de Planos (Direita/Abaixo) -->
+                <section class="content-card" style="flex: 1.5; min-width: 350px;">
+                    <h2 class="section-subtitle">O Seu Plano Atual</h2>
+                    
+                    <!-- Plano Atual (Gratuito) -->
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 style="margin: 0; font-size: 16px; color: var(--text-dark);">Plano Gratuito</h3>
+                            <p style="margin: 4px 0 0; font-size: 14px; color: var(--text-gray);">1 Playlist • 5 Imagens • Válido por 30 dias.</p>
+                        </div>
+                        <span style="background: #e2e8f0; color: #475569; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: bold;">Ativo</span>
+                    </div>
+
+                    <h2 class="section-subtitle" style="margin-top: 32px;">Evoluir Plano (Upgrade)</h2>
+                    <div style="display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap;">
+                        
+                        <!-- Card Plano Intermediário -->
+                        <div style="flex: 1; min-width: 200px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; background: #fff; text-align: center;">
+                            <h3 style="margin-top: 0; color: var(--text-dark);">Intermediário</h3>
+                            <div style="font-size: 24px; font-weight: bold; margin: 16px 0;">4,90€ <span style="font-size: 14px; font-weight: normal; color: var(--text-gray);">/mês</span></div>
+                            <ul style="list-style: none; padding: 0; margin: 0 0 24px; text-align: left; font-size: 14px; line-height: 1.8; color: var(--text-dark);">
+                                <li>✅ 3 Playlists</li>
+                                <li>✅ Limite de 7 Imagens</li>
+                                <li>❌ Sem suporte a vídeos</li>
+                                <li>✅ Acesso contínuo</li>
+                            </ul>
+                            <button type="button" class="btn-control" style="width: 100%; background: #f8fafc;">Assinar</button>
+                        </div>
+
+                        <!-- Card Plano Pro -->
+                        <div style="flex: 1; min-width: 200px; border: 2px solid var(--primary); border-radius: 8px; padding: 20px; background: #fff; text-align: center;">
+                            <h3 style="margin-top: 0; color: var(--primary);">Pro</h3>
+                            <div style="font-size: 24px; font-weight: bold; margin: 16px 0;">9,90€ <span style="font-size: 14px; font-weight: normal; color: var(--text-gray);">/mês</span></div>
+                            <ul style="list-style: none; padding: 0; margin: 0 0 24px; text-align: left; font-size: 14px; line-height: 1.8; color: var(--text-dark);">
+                                <li>✅ 10 Playlists</li>
+                                <li>✅ 10 Mídias por Playlist</li>
+                                <li>✅ Suporte a <strong>Vídeos</strong> e Imagens</li>
+                                <li>✅ Suporte Prioritário</li>
+                            </ul>
+                            <button type="button" class="btn-primary" style="width: 100%;">Assinar Pro</button>
+                        </div>
+                        
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
