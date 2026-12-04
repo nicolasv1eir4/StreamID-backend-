@@ -1,3 +1,4 @@
+
 package br.dev.stream.streamid.service;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -7,9 +8,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,45 +18,87 @@ import java.util.UUID;
 @Service
 public class Armazenamento {
 
-    private final Path raiz;
+    private final Path diretorio;
 
-    public Armazenamento(@Value("${app.upload-dir:uploads}") String pasta) throws IOException {
-        this.raiz = Path.of(pasta).toAbsolutePath().normalize();
-        Files.createDirectories(raiz);
+    public Armazenamento(
+            @Value("${app.upload.dir:uploads}") String diretorioUploads) {
+
+        this.diretorio = Paths.get(diretorioUploads)
+                .toAbsolutePath()
+                .normalize();
     }
 
-    /** Salva o arquivo com nome aleatório e devolve esse nome.
-     * @param arquivo
-     * @return 
-     * @throws java.io.IOException */
+    // Salva o arquivo
     public String salvar(MultipartFile arquivo) throws IOException {
-        String original = arquivo.getOriginalFilename() == null ? "" : arquivo.getOriginalFilename();
-        int ponto = original.lastIndexOf('.');
-        String extensao = ponto >= 0
-                ? original.substring(ponto).toLowerCase().replaceAll("[^.a-z0-9]", "")
-                : "";
-        String nome = UUID.randomUUID() + extensao;
 
-        try (InputStream entrada = arquivo.getInputStream()) {
-            Files.copy(entrada, raiz.resolve(nome), StandardCopyOption.REPLACE_EXISTING);
+        Files.createDirectories(diretorio);
+
+        String nomeOriginal = arquivo.getOriginalFilename();
+
+        String extensao = "";
+
+        if (nomeOriginal != null && nomeOriginal.contains(".")) {
+            extensao = nomeOriginal.substring(
+                    nomeOriginal.lastIndexOf(".")
+            );
         }
-        return nome;
+
+        String nomeArquivo = UUID.randomUUID() + extensao;
+
+        Path destino = diretorio.resolve(nomeArquivo).normalize();
+
+        if (!destino.startsWith(diretorio)) {
+            throw new IOException("Caminho de arquivo inválido.");
+        }
+
+        Files.copy(
+                arquivo.getInputStream(),
+                destino,
+                StandardCopyOption.REPLACE_EXISTING
+        );
+
+        return nomeArquivo;
     }
 
-    public Optional<Resource> carregar(String nome) {
-        Path caminho = raiz.resolve(nome).normalize();
-        if (!caminho.startsWith(raiz) || !Files.isRegularFile(caminho)) {
+    // Carrega o arquivo
+    public Optional<Resource> carregar(String nomeArquivo) {
+
+        try {
+            Path arquivo = diretorio.resolve(nomeArquivo).normalize();
+
+            if (!arquivo.startsWith(diretorio)
+                    || !Files.exists(arquivo)
+                    || !Files.isRegularFile(arquivo)) {
+                return Optional.empty();
+            }
+
+            Resource recurso = new FileSystemResource(arquivo);
+
+            return Optional.of(recurso);
+
+        } catch (Exception e) {
             return Optional.empty();
         }
-        return Optional.of(new FileSystemResource(caminho));
     }
 
-    public void excluir(String nome) {
+    // Exclui o arquivo
+    public void excluir(String nomeArquivo) {
+
         try {
-            Path caminho = raiz.resolve(nome).normalize();
-            if (caminho.startsWith(raiz)) Files.deleteIfExists(caminho);
-        } catch (IOException ignorado) {
-            // arquivo órfão não impede a operação; pode ser limpo depois
+            Path arquivo = diretorio.resolve(nomeArquivo).normalize();
+
+            if (!arquivo.startsWith(diretorio)) {
+                throw new IllegalArgumentException(
+                        "Caminho de arquivo inválido."
+                );
+            }
+
+            Files.deleteIfExists(arquivo);
+
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "Erro ao excluir arquivo.", e
+            );
         }
     }
 }
