@@ -6,10 +6,9 @@ import br.dev.stream.streamid.model.Usuario;
 import br.dev.stream.streamid.repository.MidiaRepository;
 import br.dev.stream.streamid.repository.UsuarioRepository;
 import br.dev.stream.streamid.service.Armazenamento;
-<<<<<<< HEAD
-=======
 
->>>>>>> 565e4ed (termoni e correção de problemas)
+
+
 import org.springframework.core.io.Resource;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -40,18 +39,14 @@ public class MidiaController {
     private final MidiaRepository midiaRepo;
     private final UsuarioRepository usuarioRepo;
     private final Armazenamento armazenamento;
-<<<<<<< HEAD
 
-    public MidiaController(MidiaRepository midiaRepo, UsuarioRepository usuarioRepo,
-                           Armazenamento armazenamento) {
-=======
 
     public MidiaController(
             MidiaRepository midiaRepo,
             UsuarioRepository usuarioRepo,
             Armazenamento armazenamento) {
 
->>>>>>> 565e4ed (termoni e correção de problemas)
+
         this.midiaRepo = midiaRepo;
         this.usuarioRepo = usuarioRepo;
         this.armazenamento = armazenamento;
