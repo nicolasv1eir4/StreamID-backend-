@@ -1,7 +1,8 @@
-// Aponta para o Spring Boot considerando o context-path /streamid
-const API_BASE = window.location.port === '8080'
-    ? (window.location.pathname.startsWith('/streamid') ? '/streamid/api' : '/api')
-    : 'http://localhost:8080/streamid/api';
+// Aponta para o Spring Boot considerando o context-path /streamid (local e Render)
+const isLocalLiveServer = ['5500', '5501', '3000'].includes(window.location.port);
+const API_BASE = isLocalLiveServer
+    ? 'http://localhost:8080/streamid/api'
+    : (window.location.pathname.startsWith('/streamid') ? '/streamid/api' : '/api');
 
 const GOOGLE_CLIENT_ID = '635084132642-5n0n477tmrs8n3uu6nnktsmmukmou3n6.apps.googleusercontent.com';
 let tokenClient;
@@ -131,7 +132,7 @@ function initGoogleAuth() {
 
                     const googleUser = await googleRes.json();
 
-                    // 2. Cria ou busca o usuário no banco H2 via Spring Boot
+                    // 2. Cria ou busca o usuário no banco via Spring Boot
                     const apiRes = await fetch(`${API_BASE}/login-google`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -147,7 +148,7 @@ function initGoogleAuth() {
                     }
 
                     if (!data || !data.id) {
-                        return mostrarToast('Servidor não retornou o ID do usuário. Reinicie o NetBeans.', 'erro');
+                        return mostrarToast('Servidor não retornou o ID do usuário.', 'erro');
                     }
 
                     // 3. Salva a sessão no localStorage e redireciona para a Home
